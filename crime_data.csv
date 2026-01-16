@@ -1,0 +1,61 @@
+area,time,crime_type,lat,lng
+MG Road,09:15,Theft,12.9755,77.6050
+MG Road,19:30,Robbery,12.9755,77.6050
+MG Road,22:45,Assault,12.9755,77.6050
+MG Road,18:20,Theft,12.9755,77.6050
+MG Road,21:10,Robbery,12.9755,77.6050
+Whitefield,08:10,Theft,12.9698,77.7499
+Whitefield,14:20,Assault,12.9698,77.7499
+Whitefield,20:40,Robbery,12.9698,77.7499
+Whitefield,16:00,Theft,12.9698,77.7499
+Whitefield,23:10,Assault,12.9698,77.7499
+Koramangala,10:05,Theft,12.9352,77.6245
+Koramangala,12:15,Theft,12.9352,77.6245
+Koramangala,19:50,Assault,12.9352,77.6245
+Koramangala,21:30,Robbery,12.9352,77.6245
+Koramangala,23:50,Robbery,12.9352,77.6245
+Indiranagar,07:20,Theft,12.9716,77.6412
+Indiranagar,13:50,Assault,12.9716,77.6412
+Indiranagar,20:25,Robbery,12.9716,77.6412
+Indiranagar,18:45,Theft,12.9716,77.6412
+Indiranagar,22:10,Robbery,12.9716,77.6412
+HSR Layout,06:30,Theft,12.9121,77.6446
+HSR Layout,09:50,Theft,12.9121,77.6446
+HSR Layout,15:40,Assault,12.9121,77.6446
+HSR Layout,19:15,Robbery,12.9121,77.6446
+HSR Layout,21:50,Robbery,12.9121,77.6446
+BTM Layout,05:25,Theft,12.9166,77.6101
+BTM Layout,11:45,Assault,12.9166,77.6101
+BTM Layout,17:20,Theft,12.9166,77.6101
+BTM Layout,20:55,Robbery,12.9166,77.6101
+BTM Layout,23:35,Assault,12.9166,77.6101
+Rajajinagar,08:00,Theft,12.9918,77.5564
+Rajajinagar,12:20,Theft,12.9918,77.5564
+Rajajinagar,18:45,Assault,12.9918,77.5564
+Rajajinagar,21:30,Robbery,12.9918,77.5564
+Rajajinagar,22:20,Robbery,12.9918,77.5564
+Yelahanka,07:40,Theft,13.1007,77.5963
+Yelahanka,16:30,Assault,13.1007,77.5963
+Yelahanka,19:55,Robbery,13.1007,77.5963
+Yelahanka,21:10,Robbery,13.1007,77.5963
+Yelahanka,14:45,Theft,13.1007,77.5963
+Hebbal,06:50,Theft,13.0358,77.5970
+Hebbal,10:30,Theft,13.0358,77.5970
+Hebbal,18:40,Assault,13.0358,77.5970
+Hebbal,20:20,Robbery,13.0358,77.5970
+Hebbal,22:45,Assault,13.0358,77.5970
+Banashankari,07:10,Theft,12.9156,77.5735
+Banashankari,13:40,Assault,12.9156,77.5735
+Banashankari,17:25,Theft,12.9156,77.5735
+Banashankari,20:35,Robbery,12.9156,77.5735
+Banashankari,23:15,Robbery,12.9156,77.5735
+Jayanagar,08:25,Theft,12.9250,77.5938
+Jayanagar,14:50,Assault,12.9250,77.5938
+Jayanagar,19:20,Robbery,12.9250,77.5938
+Jayanagar,12:30,Theft,12.9250,77.5938
+Jayanagar,21:40,Robbery,12.9250,77.5938
+Kengeri,09:00,Theft,12.9092,77.4850
+Kengeri,15:10,Theft,12.9092,77.4850
+Kengeri,18:30,Assault,12.9092,77.4850
+Kengeri,20:50,Robbery,12.9092,77.4850
+Kengeri,22:25,Assault,12.9092,77.4850

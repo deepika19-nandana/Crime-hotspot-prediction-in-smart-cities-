@@ -1,0 +1,212 @@
+<!-- templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Zone Risk Predictor</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-geosearch@3.6.1/dist/geosearch.umd.js"></script>
+
+<style>
+:root{
+  --sidebar-bg:#1f2937;
+  --accent:#0ea5a4;
+  --muted:#9ca3af;
+}
+body { margin:0; font-family:Inter,Arial,Helvetica,sans-serif; display:flex; height:100vh; }
+.sidebar {
+  width:240px; background:var(--sidebar-bg); color:white; padding:18px; box-sizing:border-box;
+  display:flex; flex-direction:column; gap:12px;
+}
+.brand { font-weight:700; font-size:18px; color:white; display:flex; align-items:center; gap:8px; }
+.nav-item { padding:10px 12px; border-radius:8px; color:#e6eef0; display:flex; gap:10px; align-items:center; text-decoration:none; }
+.nav-item:hover { background:rgba(255,255,255,0.03); color:white; transform:translateX(4px); transition:all .15s ease; }
+.icon { font-size:18px; width:22px; text-align:center; }
+.content { flex:1; padding:20px; box-sizing:border-box; overflow:auto; background:#f6f8fa; }
+.panel { background:white; padding:14px; border-radius:10px; box-shadow:0 6px 18px rgba(15,23,42,0.06); }
+.search-row { display:flex; gap:16px; align-items:flex-end; }
+.search-box { position:relative; width:60%; }
+#suggestions { position:absolute; left:0; right:0; top:100%; background:white; border:1px solid #ddd; z-index:2000; max-height:260px; overflow:auto; border-top:none; box-shadow:0 6px 16px rgba(15,23,42,0.06); display:none; }
+.suggestion-item { padding:10px 12px; cursor:pointer; }
+.suggestion-item:hover { background:#f3f4f6; }
+#map { height:65vh; width:100%; margin-top:14px; border-radius:10px; }
+.time-wrap { width:220px; }
+.btn-current { margin-left:8px; }
+.result { margin-top:12px; }
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand"> <span style="font-size:20px">🛰️</span> ZoneRisk</div>
+
+  <a class="nav-item" href="/" title="Home">
+    <span class="icon">🏠</span><span>Home</span>
+  </a>
+  <a class="nav-item" href="/add-data-page" title="Add Data">
+    <span class="icon">➕</span><span>Add Data</span>
+  </a>
+  <a class="nav-item" href="/nearby-police-page" title="Nearby Police">
+    <span class="icon">👮</span><span>Nearby Police</span>
+  </a>
+
+  <div style="flex:1"></div>
+  <div style="font-size:12px; color:var(--muted)">Built with OpenStreetMap • ML-backed risk</div>
+</div>
+
+<div class="content">
+  <div class="panel">
+    <h5 style="margin:0 0 12px 0">Zone Risk Predictor</h5>
+
+    <div class="search-row">
+      <div class="search-box">
+        <label class="form-label mb-1">Search Area</label>
+        <input id="addressInput" class="form-control" placeholder="Type area name (e.g., MG Road, Koramangala)">
+        <div id="suggestions"></div>
+      </div>
+
+      <div class="time-wrap">
+        <label class="form-label mb-1">Time (HH:MM)</label>
+        <div style="display:flex; gap:8px;">
+          <input id="timeInput" type="time" class="form-control">
+          <button id="resetTime" class="btn btn-outline-secondary btn-current">Current</button>
+        </div>
+      </div>
+
+      <div>
+        <button id="predictBtn" class="btn btn-primary" style="height:42px;">Predict</button>
+      </div>
+    </div>
+
+    <div id="result" class="result"></div>
+  </div>
+
+  <div id="map" class="panel"></div>
+</div>
+
+<script>
+const provider = new window.GeoSearch.OpenStreetMapProvider();
+const addressInput = document.getElementById("addressInput");
+const suggestionsDiv = document.getElementById("suggestions");
+const timeInput = document.getElementById("timeInput");
+const resetTimeBtn = document.getElementById("resetTime");
+const predictBtn = document.getElementById("predictBtn");
+const resultDiv = document.getElementById("result");
+
+let lastArea = null, lastLat = null, lastLng = null;
+
+function setCurrentTime() {
+  const now = new Date();
+  timeInput.value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+setCurrentTime();
+
+resetTimeBtn.onclick = () => {
+  setCurrentTime();
+  if (lastArea) triggerPredict(lastArea, timeInput.value, lastLat, lastLng);
+};
+
+// Map setup
+const map = L.map('map').setView([12.9716,77.5946],12);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(map);
+let marker = null, polygon = null;
+
+function showResultHTML(area, time, risk){
+  resultDiv.innerHTML = `<div class="panel"><strong>Area:</strong> ${area} &nbsp; <strong>Time:</strong> ${time} &nbsp; <strong>Risk:</strong> ${risk}</div>`;
+}
+
+// Suggestions (autocomplete)
+addressInput.addEventListener("input", async () => {
+  const q = addressInput.value.trim();
+  if (!q) {
+    suggestionsDiv.style.display = "none";
+    return;
+  }
+  try {
+    const res = await provider.search({ query: q });
+    suggestionsDiv.innerHTML = "";
+    if (res.length === 0) { suggestionsDiv.style.display = "none"; return; }
+    res.forEach(place => {
+      const div = document.createElement("div");
+      div.className = "suggestion-item";
+      div.textContent = place.label;
+      div.onclick = () => {
+        addressInput.value = place.label;
+        suggestionsDiv.style.display = "none";
+        triggerPredict(place.label, timeInput.value, place.y, place.x);
+      };
+      suggestionsDiv.appendChild(div);
+    });
+    suggestionsDiv.style.display = "block";
+  } catch(e) {
+    console.error("Suggestion error", e);
+    suggestionsDiv.style.display = "none";
+  }
+});
+
+// core prediction call
+async function triggerPredict(area, timeVal, latFallback, lngFallback) {
+  try {
+    const resp = await fetch('/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ area: area, time: timeVal })
+    });
+    const data = await resp.json();
+    if (data.error) throw new Error(data.error);
+
+    const lat = data.lat ?? latFallback;
+    const lng = data.lng ?? lngFallback;
+
+    if (marker) map.removeLayer(marker);
+    if (polygon) map.removeLayer(polygon);
+
+    marker = L.marker([lat, lng]).addTo(map);
+    const d = 0.01;
+    const color = data.prediction.toLowerCase().includes("high") ? "red" : (data.prediction.toLowerCase().includes("medium") ? "orange" : "green");
+    polygon = L.polygon([[lat+d, lng-d],[lat+d, lng+d],[lat-d, lng+d],[lat-d, lng-d]], { color, fillColor: color, fillOpacity: 0.25 }).addTo(map);
+    map.fitBounds(polygon.getBounds());
+
+    lastArea = area; lastLat = lat; lastLng = lng;
+    // show result
+    showResultHTML(area, timeVal, data.prediction);
+  } catch (err) {
+    alert("Prediction failed: " + err.message);
+  }
+}
+
+predictBtn.onclick = async () => {
+  const area = addressInput.value.trim();
+  const timeVal = timeInput.value;
+  if (!area || !timeVal) return alert("Enter area and time");
+  // Try to geocode locally for fallback coordinates
+  const results = await provider.search({ query: area });
+  const first = results[0] || {};
+  triggerPredict(area, timeVal, first.y, first.x);
+};
+
+// handle click outside suggestions to hide
+document.addEventListener("click", (e) => {
+  if (!suggestionsDiv.contains(e.target) && e.target !== addressInput) suggestionsDiv.style.display = "none";
+});
+
+// If page opened with query params (redirect after add-data), auto-fill
+const params = new URLSearchParams(window.location.search);
+const pArea = params.get("area");
+const pTime = params.get("time");
+if (pArea) { addressInput.value = pArea; }
+if (pTime) { timeInput.value = pTime; }
+if (pArea && pTime) {
+  // attempt to geocode for fallback coords
+  provider.search({ query: pArea }).then(res => {
+    const f = res[0] || {};
+    triggerPredict(pArea, pTime, f.y, f.x);
+  });
+}
+</script>
+</body>
+</html>

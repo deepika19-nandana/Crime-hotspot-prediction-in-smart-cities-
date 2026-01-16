@@ -1,0 +1,13 @@
+area,time,crime_type,lat,lng
+kr market,02:29,theft,12.9642064,77.5768931
+"bommanahalli,hosaroad main road",00:30,theft,12.9716,77.5946
+koramangala,04:59,theft,12.9357366,77.624081
+koramangala,04:59,theft,12.9357366,77.624081
+koramangala,22:57,robbery,12.9357366,77.624081
+btm 2nd stage,22:08,theft,12.9140788,77.6188862
+hsr layout,23:27,theft,12.9116225,77.6388622
+hsr layout,21:49,robbery,12.9116225,77.6388622
+"bommanahalli,hosaroad main road",22:50,accident,12.9716,77.5946
+hsr layout,13:03,robbery,12.9116225,77.6388622
+hsr layout,19:37,accident,12.9116225,77.6388622
+kengeri,19:08,robbery,12.9176571,77.4837568
